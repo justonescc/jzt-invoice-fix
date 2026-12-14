@@ -131,25 +131,25 @@
 <body>
 <div class="wrap">
   <h1>火车票开票失败处理方案</h1>
-  <p class="lead">贵司通过接口申请火车票电子发票。开票失败时，接口返回失败原因，以及一条已经带上该订单号的处理链接。员工打开即可看到这一张票的详情和失败原因，不用再输入订单号，也不需要登录梓如系统。账号密码类接着填写正确的 12306 账号和密码。线下退改优先上传 12306 订单详情截图，也可以在下方手动补录。处理完成后自动重新开票，结果仍通过接口回传。</p>
+  <p class="lead">贵司通过接口申请火车票电子发票。开票失败时，接口返回失败原因和处理链接。员工不需要登录梓如系统。账号密码类是一条固定链接，不带订单号，打开后直接填写 12306 账号和密码。线下退改的链接带上该订单号，打开即可看到这一张票，优先上传 12306 订单详情截图，也可以在下方手动补录。处理完成后自动重新开票，结果仍通过接口回传。</p>
 
   <div class="steps">
     <div class="step"><span class="n">1</span><b>接口申请开票</b><p>贵司按现有方式发起，一张票对应一次申请。</p></div>
-    <div class="step"><span class="n">2</span><b>失败并返回链接</b><p>按失败类型返回处理链接，链接里已经带上这一张票的订单号。</p></div>
-    <div class="step"><span class="n">3</span><b>员工打开处理</b><p>打开即看到这张票。账号密码直接填写；线下退改上传截图或手动补录。</p></div>
+    <div class="step"><span class="n">2</span><b>失败并返回链接</b><p>账号密码给固定链接。线下退改给带订单号的链接。</p></div>
+    <div class="step"><span class="n">3</span><b>员工打开处理</b><p>账号密码直接填写。线下退改打开即看到这张票，再上传截图或手动补录。</p></div>
     <div class="step"><span class="n">4</span><b>自动重新开票</b><p>员工提交后由梓如重新申请，新的结果再回传贵司。</p></div>
   </div>
 
-  <h2>两种失败，链接里带上订单号</h2>
+  <h2>两种失败，两种链接</h2>
   <div class="grid2">
     <div class="card">
       <h3>链接一 · 更正 12306 账号密码</h3>
-      <p>用于账号或密码不正确、账号不是乘车人本人。链接里带上这一张票的订单号，打开就能看到行程和失败原因，再填写正确的账号和密码。员工不用再填订单号。</p>
+      <p>用于账号或密码不正确、账号不是乘车人本人。这是一条固定链接，不带订单号。员工打开后填写正确的 12306 账号和密码。</p>
       <ul>
-        <li>只更新这一张票本次开票使用的账号密码，然后重新申请开票。</li>
+        <li>按填写的账号更新开票信息，然后重新申请开票。</li>
         <li>若 12306 仍要求人脸核验，由乘车人本人完成。</li>
       </ul>
-      <div class="linkline">示例：<a href="#account/T202612100086">https://justonescc.github.io/jzt-invoice-fix/#account/T202612100086</a></div>
+      <div class="linkline">固定链接：<a href="#account">https://justonescc.github.io/jzt-invoice-fix/#account</a></div>
     </div>
     <div class="card">
       <h3>链接二 · 补录线下退改</h3>
@@ -176,21 +176,21 @@
   <table>
     <thead><tr><th>内容</th><th>说明</th></tr></thead>
     <tbody>
-      <tr><td>订单号</td><td>写进处理链接。员工打开后页面直接展示这一张票，不用手填。</td></tr>
-      <tr><td>失败原因</td><td>与链接一起返回，并展示在页面上。例如账号密码错误、行程信息不一致。</td></tr>
-      <tr><td>处理链接</td><td>每张失败票一条。账号密码类为链接一加订单号，行程不一致为链接二加订单号。</td></tr>
+      <tr><td>订单号</td><td>只写进线下退改链接，打开后直接展示这一张票。账号密码链接不带订单号。</td></tr>
+      <tr><td>失败原因</td><td>与链接一起返回。线下退改会展示在页面上。</td></tr>
+      <tr><td>处理链接</td><td>账号密码类为固定地址。行程不一致为线下退改链接加这一张票的订单号。</td></tr>
       <tr><td>其他失败</td><td>如企业未配置开票抬头，仍由贵司管理员或梓如客服处理，不提供自助链接。</td></tr>
     </tbody>
   </table>
 
   <div class="proto-head">
     <h2 style="margin:0">页面原型</h2>
-    <p>下面就是员工打开链接后看到的页面。订单号已在链接里，不用再填。</p>
+    <p>账号密码页只填账号和密码。线下退改页的订单号已在链接里。</p>
   </div>
   <div class="phones">
     <div class="phone-col">
       <h3>链接一 · 更正账号密码</h3>
-      <p class="desc">链接带上订单号后，直接看到这张票，再填写账号和密码。</p>
+      <p class="desc">固定链接，打开后填写 12306 账号和密码，不带订单号。</p>
       <div class="phone"><div class="bar">开票处理</div><div class="screen" id="pwdScreen"></div></div>
     </div>
     <div class="phone-col">
@@ -203,14 +203,14 @@
   <h2>链接怎么用</h2>
   <div class="card">
     <ul>
-      <li>每张失败票返回一条链接，链接末尾就是这一张票的订单号。员工不需要梓如账号，也不用再填订单号。</li>
-      <li>账号密码链接打开后，只填写 12306 账号和密码。</li>
-      <li>线下退改链接打开后处理这一张票。优先上传截图生成账单，也可以手动补录改签或退票。</li>
-      <li>一条链接只处理这一张票。处理成功后本次失败关闭，未处理的链接 7 天内有效。</li>
-      <li>账号、密码和截图加密传输，只用于这一张票重新开票。</li>
+      <li>账号密码是一条固定链接，不带订单号，可反复发给员工。打开后只填写 12306 账号和密码。</li>
+      <li>线下退改按每一张票返回链接，链接末尾是订单号。打开后直接看到原单，优先上传截图，也可以手动补录。</li>
+      <li>员工不需要梓如账号。线下退改一条链接只处理这一张票。</li>
+      <li>处理成功后本次失败关闭。未处理的链接 7 天内有效。</li>
+      <li>账号、密码和截图加密传输，只用于重新开票。</li>
     </ul>
   </div>
-  <p class="note">上面链接中的订单号是演示。正式环境由开票失败接口按每一张票生成，员工点开即可。</p>
+  <p class="note">账号密码链接是固定地址。线下退改示例里的订单号是演示，正式由开票失败接口按每一张票生成。</p>
 </div>
 <div id="solo"></div>
 
@@ -283,13 +283,17 @@
       '<div>订单号 E7H8891203</div></div></div></div>';
   }
 
-  function renderPwd(root, order) {
+  function renderPwd(root) {
     root.innerHTML =
-      '<div class="reason"><b>开票失败：</b>' + order.reason + '</div>' + ticketHtml(order) +
-      '<div class="field"><label>12306 账号<i>*</i></label><input class="inp" data-acc value="' + order.account + '"></div>' +
+      '<div class="reason"><b>开票失败：</b>12306 账号或密码不正确，请填写乘车人本人的账号和密码。</div>' +
+      '<div class="field"><label>12306 账号<i>*</i></label><input class="inp" data-acc placeholder="请输入 12306 账号"></div>' +
       '<div class="field"><label>12306 密码<i>*</i></label><div class="pw"><input class="inp" data-pwd type="password" placeholder="请输入密码"><button type="button" data-eye>显示</button></div></div>' +
+      '<div class="hint">不需要订单号。演示账号 <button type="button" data-fill>wq_12306</button></div>' +
       '<div class="err" data-err></div><button class="submit" type="button" data-go>提交并重新开票</button>' +
-      '<div class="foot">订单号已由链接带入，仅用于订单 ' + order.no + ' 重新开票</div>';
+      '<div class="foot">按填写的账号更新开票信息并重新申请</div>';
+    root.querySelector("[data-fill]").onclick = function () {
+      root.querySelector("[data-acc]").value = "wq_12306";
+    };
     root.querySelector("[data-eye]").onclick = function () {
       var input = root.querySelector("[data-pwd]");
       var show = input.type === "password";
@@ -300,14 +304,14 @@
       var acc = root.querySelector("[data-acc]").value.trim();
       var pwd = root.querySelector("[data-pwd]").value.trim();
       if (!acc || !pwd) { root.querySelector("[data-err]").textContent = "请填写 12306 账号和密码"; return; }
-      root.innerHTML = '<div class="done"><div class="mark">✓</div><h4>已提交</h4><p>订单 ' + order.no +
-        ' 将使用账号 ' + acc + ' 重新申请开票，结果通过接口回传贵司。若 12306 要求人脸核验，需由乘车人本人完成。</p>' +
+      root.innerHTML = '<div class="done"><div class="mark">✓</div><h4>已提交</h4><p>将使用账号 ' + acc +
+        ' 重新申请开票，结果通过接口回传贵司。若 12306 要求人脸核验，需由乘车人本人完成。</p>' +
         '<button class="again" type="button" data-back>返回</button></div>';
-      root.querySelector("[data-back]").onclick = function () { renderPwd(root, order); };
+      root.querySelector("[data-back]").onclick = function () { renderPwd(root); };
     };
   }
 
-  function openOrder(root, expect, no) {
+  function openOffline(root, no) {
     no = (no || "").replace(/[^A-Za-z0-9]/g, "");
     if (!no) {
       root.innerHTML = '<div class="reason">链接中没有订单号。请使用开票失败结果里返回的完整链接。</div>';
@@ -318,15 +322,12 @@
       root.innerHTML = '<div class="reason">未查询到订单 ' + no + '。请使用开票失败结果里返回的链接。</div>';
       return;
     }
-    if (order.kind !== expect) {
-      var other = order.kind === "account" ? "account" : "offline";
-      var label = order.kind === "account" ? "账号密码" : "线下退改";
-      root.innerHTML = '<div class="reason">订单 ' + no + ' 请打开' + label + '链接。</div>' +
-        '<p class="foot"><a href="#' + other + '/' + no + '">打开' + label + '链接</a></p>';
+    if (order.kind !== "offline") {
+      root.innerHTML = '<div class="reason">订单 ' + no + ' 请打开账号密码链接，该链接不带订单号。</div>' +
+        '<p class="foot"><a href="#account">打开账号密码链接</a></p>';
       return;
     }
-    if (expect === "account") renderPwd(root, order);
-    else showUpload(root, order);
+    showUpload(root, order);
   }
 
   function manualBlock(order) {
@@ -424,7 +425,7 @@
       };
   }
 
-  renderPwd(document.getElementById("pwdScreen"), orders.T202612100086);
+  renderPwd(document.getElementById("pwdScreen"));
   showUpload(document.getElementById("fixScreen"), orders.T202612080215);
 
   function applyHash() {
@@ -435,9 +436,10 @@
     document.body.classList.toggle("solo", !!kind);
     var box = document.getElementById("solo");
     if (!kind) { box.innerHTML = ""; return; }
-    var no = hash.slice(kind.length + 1);
     box.innerHTML = '<div class="phone"><div class="bar">开票处理</div><div class="screen" id="soloScreen"></div></div><p class="foot"><a href="#">返回方案说明</a></p>';
-    openOrder(document.getElementById("soloScreen"), kind, no);
+    var screen = document.getElementById("soloScreen");
+    if (kind === "account") renderPwd(screen);
+    else openOffline(screen, hash.slice("offline/".length));
   }
   window.addEventListener("hashchange", applyHash);
   applyHash();
