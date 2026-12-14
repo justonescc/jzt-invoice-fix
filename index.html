@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>九州通 · 火车票开票失败处理方案</title>
+<style>
+  :root {
+    --blue: #1677FF;
+    --blue-d: #0E4FCB;
+    --ink: #1A1A1A;
+    --ink-2: #4E5969;
+    --ink-3: #86909C;
+    --line: #E6E8EC;
+    --bg: #F4F6F8;
+    --warn: #D46B08;
+    --warn-bg: #FFF7E8;
+    --ok: #0E8A5F;
+    --ok-bg: #E8F7F0;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg); color: var(--ink);
+    font: 14px/1.7 "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  button, input, select { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 22px; line-height: 1.35; margin: 0 0 6px; font-weight: 650; }
+  .lead { margin: 0; color: var(--ink-2); max-width: 760px; }
+  h2 { font-size: 16px; margin: 28px 0 10px; font-weight: 650; }
+  h3 { font-size: 14px; margin: 0 0 6px; font-weight: 650; }
+
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 18px; }
+  .step { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+  .step .n { display: inline-block; width: 18px; height: 18px; border-radius: 50%; background: var(--blue); color: #fff; font-size: 11px; line-height: 18px; text-align: center; margin-right: 6px; }
+  .step b { font-weight: 650; }
+  .step p { margin: 6px 0 0; color: var(--ink-2); font-size: 12.5px; }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
+  .card p { margin: 0; color: var(--ink-2); }
+  .card ol, .card ul { margin: 8px 0 0; padding-left: 18px; color: var(--ink-2); }
+  .card li { margin: 4px 0; }
+  table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 10px; overflow: hidden; }
+  th, td { border: 1px solid var(--line); padding: 9px 12px; text-align: left; vertical-align: top; }
+  th { background: #FAFBFC; font-weight: 600; color: var(--ink-2); font-size: 13px; }
+  td:first-child { width: 22%; color: var(--ink); font-weight: 600; }
+
+  .proto-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 8px; }
+  .proto-head p { margin: 0; color: var(--ink-3); font-size: 12.5px; }
+  .phones { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 14px; align-items: start; }
+  .phone-col h3 { margin-bottom: 4px; }
+  .phone-col .desc { color: var(--ink-3); font-size: 12.5px; margin: 0 0 10px; }
+
+  .phone {
+    width: 390px; max-width: 100%; margin: 0 auto; background: #F5F6F8;
+    border: 1px solid #D9DEE6; border-radius: 28px; overflow: hidden;
+    box-shadow: 0 16px 40px -24px rgba(16, 32, 64, .45);
+    min-height: 740px; display: flex; flex-direction: column;
+  }
+  .bar {
+    height: 52px; background: linear-gradient(180deg, #1946C4, #2B62E4);
+    color: #fff; display: flex; align-items: center; justify-content: center;
+    font-size: 16px; font-weight: 600; position: relative; flex: none;
+  }
+  .screen { padding: 14px 14px 22px; flex: 1; }
+  .reason {
+    background: var(--warn-bg); color: #8A4B08; border-radius: 10px;
+    padding: 10px 12px; font-size: 13px; line-height: 1.6;
+  }
+  .reason b { font-weight: 650; }
+  .ticket {
+    margin-top: 12px; background: #fff; border-radius: 12px; padding: 14px 14px 12px;
+    border: 1px solid var(--line);
+  }
+  .ticket .row { display: flex; align-items: center; justify-content: space-between; }
+  .ticket .city { font-size: 18px; font-weight: 650; }
+  .ticket .tm { font-size: 13px; color: var(--ink-2); margin-top: 2px; }
+  .ticket .mid { text-align: center; color: var(--blue); font-size: 13px; font-weight: 650; }
+  .ticket .mid span { display: block; color: var(--ink-3); font-weight: 400; font-size: 11px; }
+  .meta { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); color: var(--ink-2); font-size: 12.5px; line-height: 1.8; }
+  .field { margin-top: 12px; }
+  .field label { display: block; font-size: 13px; margin-bottom: 6px; color: #333; }
+  .field label i { color: #E34D59; font-style: normal; margin-left: 2px; }
+  .inp, .sel {
+    width: 100%; height: 42px; border: none; background: #fff; border-radius: 10px;
+    padding: 0 12px; outline: none; border: 1px solid transparent;
+  }
+  .inp:focus, .sel:focus { border-color: #9EC0FF; }
+  .pw { position: relative; }
+  .pw .inp { padding-right: 64px; }
+  .pw button {
+    position: absolute; right: 8px; top: 7px; height: 28px; border: none; background: none;
+    color: var(--blue); font-size: 13px;
+  }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+  .seg button {
+    height: 40px; border-radius: 10px; border: 1px solid var(--line); background: #fff; color: var(--ink-2);
+  }
+  .seg button.on { background: #EAF2FF; border-color: #9EC0FF; color: var(--blue-d); font-weight: 650; }
+  .check { display: flex; gap: 8px; align-items: flex-start; margin-top: 12px; font-size: 13px; color: var(--ink-2); }
+  .check input { margin-top: 3px; }
+  .submit {
+    margin-top: 16px; width: 100%; height: 46px; border: none; border-radius: 23px;
+    background: var(--blue); color: #fff; font-size: 16px; font-weight: 600;
+  }
+  .submit:disabled { opacity: .45; }
+  .foot { margin-top: 12px; text-align: center; color: var(--ink-3); font-size: 12px; }
+  .err { color: #D4380D; font-size: 12.5px; margin-top: 8px; min-height: 18px; }
+  .done { text-align: center; padding: 48px 12px 20px; }
+  .done .mark {
+    width: 56px; height: 56px; border-radius: 50%; background: var(--ok-bg); color: var(--ok);
+    display: flex; align-items: center; justify-content: center; margin: 0 auto 14px; font-size: 28px;
+  }
+  .done h4 { margin: 0 0 8px; font-size: 18px; }
+  .done p { margin: 0; color: var(--ink-2); font-size: 13.5px; }
+  .again { margin-top: 22px; border: none; background: none; color: var(--blue); }
+  .note { margin-top: 22px; color: var(--ink-3); font-size: 12.5px; }
+  @media (max-width: 980px) {
+    .steps, .grid2, .phones { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>火车票开票失败处理方案</h1>
+  <p class="lead">贵司通过接口申请火车票电子发票。开票失败时，接口一并返回失败原因和一个处理链接。员工打开链接即可处理这一张票，不需要登录梓如系统。处理完成后，系统自动再次申请开票，结果仍通过接口回传。</p>
+
+  <div class="steps">
+    <div class="step"><span class="n">1</span><b>接口申请开票</b><p>贵司按现有方式发起，一张票对应一次申请。</p></div>
+    <div class="step"><span class="n">2</span><b>失败并返回链接</b><p>失败原因和处理链接一起返回，由贵司转给对应员工。</p></div>
+    <div class="step"><span class="n">3</span><b>员工打开处理</b><p>链接只对应这一张票。改账号，或补上线下退改。</p></div>
+    <div class="step"><span class="n">4</span><b>自动重新开票</b><p>提交后由梓如重新申请，新的结果再回传贵司。</p></div>
+  </div>
+
+  <h2>两种失败，两种链接</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>链接一 · 更正 12306 账号密码</h3>
+      <p>用于账号或密码不正确、账号不是乘车人本人。页面带出这一张票和当前账号，员工填写正确的账号和密码后提交。</p>
+      <ul>
+        <li>只更新这一次开票使用的账号密码。</li>
+        <li>提交后自动重新申请开票。</li>
+        <li>若 12306 仍要求人脸核验，按原流程由乘车人本人完成。</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>链接二 · 补录线下退改</h3>
+      <p>用于失败原因是「行程信息不一致」。通常是这张票已在 12306 或车站退票、改签，系统里仍是原行程。</p>
+      <ul>
+        <li>页面给出原单车次、乘车人、席别、票价、取票号，供员工对照。</li>
+        <li>员工选择补录改签或补录退票，填写变更后的信息。</li>
+        <li>只补这一张票。补完后重新开票，不再做人脸核验。</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>接口失败时返回什么</h2>
+  <table>
+    <thead><tr><th>内容</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>订单号</td><td>对应这一张票，便于贵司通知到具体员工。</td></tr>
+      <tr><td>失败原因</td><td>直接展示给员工的原文，例如账号密码错误、行程信息不一致。</td></tr>
+      <tr><td>处理链接</td><td>员工打开即可操作。账号密码类失败给链接一，行程不一致给链接二。</td></tr>
+      <tr><td>其他失败</td><td>如企业未配置开票抬头，仍由贵司管理员或梓如客服处理，不提供自助链接。</td></tr>
+    </tbody>
+  </table>
+
+  <div class="proto-head">
+    <h2 style="margin:0">页面原型</h2>
+    <p>以下两页可直接点。正式上线后，链接由接口返回，不需要员工登录。</p>
+  </div>
+  <div class="phones">
+    <div class="phone-col">
+      <h3>链接一 · 更正账号密码</h3>
+      <p class="desc">员工核对车票后，填写正确的 12306 账号和密码。</p>
+      <div class="phone" id="phonePwd">
+        <div class="bar">开票处理</div>
+        <div class="screen" id="pwdScreen"></div>
+      </div>
+    </div>
+    <div class="phone-col">
+      <h3>链接二 · 补录线下退改</h3>
+      <p class="desc">对照原单，选择补录改签或补录退票。</p>
+      <div class="phone" id="phoneFix">
+        <div class="bar">开票处理</div>
+        <div class="screen" id="fixScreen"></div>
+      </div>
+    </div>
+  </div>
+
+  <h2>链接怎么用</h2>
+  <div class="card">
+    <ul>
+      <li>链接随失败结果返回，由贵司发给这张票的员工。员工不需要梓如账号。</li>
+      <li>一个链接只处理这一张票，不能拿去改其他订单。</li>
+      <li>处理成功后链接失效。未处理的链接 7 天内有效，过期需由贵司重新发起开票，再次失败后会给新链接。</li>
+      <li>账号和密码加密传输，只用于这一张票重新开票。</li>
+    </ul>
+  </div>
+  <p class="note">本页为对客方案及可点击原型，用于确认处理路径和页面信息。正式页面按此开发，链接由开票失败接口返回。</p>
+</div>
+
+<script>
+(function () {
+  var ticket = {
+    no: "T202612100086",
+    name: "王倩",
+    train: "G528",
+    from: "武汉",
+    to: "北京西",
+    depart: "08:16",
+    arrive: "12:42",
+    date: "2026-12-10",
+    seat: "二等座",
+    carriage: "06车12A",
+    price: "553.00",
+    pick: "E2W1849201",
+    account: "wq_12306"
+  };
+
+  function ticketHtml() {
+    return '<div class="ticket">' +
+      '<div class="row">' +
+        '<div><div class="city">' + ticket.from + '</div><div class="tm">' + ticket.depart + '</div></div>' +
+        '<div class="mid">' + ticket.train + '<span>' + ticket.date + '</span></div>' +
+        '<div style="text-align:right"><div class="city">' + ticket.to + '</div><div class="tm">' + ticket.arrive + '</div></div>' +
+      '</div>' +
+      '<div class="meta">乘车人 ' + ticket.name + ' · ' + ticket.seat + ' ' + ticket.carriage +
+      '<br>票价 ¥' + ticket.price + ' · 取票号 ' + ticket.pick +
+      '<br>订单号 ' + ticket.no + '</div></div>';
+  }
+
+  function renderPwd() {
+    document.getElementById("pwdScreen").innerHTML =
+      '<div class="reason"><b>开票失败：</b>12306 账号或密码不正确，请填写乘车人本人的账号和密码。</div>' +
+      ticketHtml() +
+      '<div class="field"><label>12306 账号<i>*</i></label><input class="inp" id="acc" value="' + ticket.account + '"></div>' +
+      '<div class="field"><label>12306 密码<i>*</i></label><div class="pw"><input class="inp" id="pwd" type="password" placeholder="请输入密码"><button type="button" id="eye">显示</button></div></div>' +
+      '<div class="err" id="pwdErr"></div>' +
+      '<button class="submit" id="pwdSubmit" type="button">提交并重新开票</button>' +
+      '<div class="foot">仅用于这一张票重新开票</div>';
+    document.getElementById("eye").onclick = function () {
+      var input = document.getElementById("pwd");
+      var show = input.type === "password";
+      input.type = show ? "text" : "password";
+      this.textContent = show ? "隐藏" : "显示";
+    };
+    document.getElementById("pwdSubmit").onclick = function () {
+      var acc = document.getElementById("acc").value.trim();
+      var pwd = document.getElementById("pwd").value.trim();
+      if (!acc || !pwd) {
+        document.getElementById("pwdErr").textContent = "请填写 12306 账号和密码";
+        return;
+      }
+      document.getElementById("pwdScreen").innerHTML =
+        '<div class="done"><div class="mark">✓</div><h4>已提交</h4>' +
+        '<p>将使用账号 ' + acc + ' 为这一张票重新申请开票。结果通过接口回传贵司。若 12306 要求人脸核验，需由乘车人本人完成。</p>' +
+        '<button class="again" id="pwdAgain" type="button">返回查看</button></div>';
+      document.getElementById("pwdAgain").onclick = renderPwd;
+    };
+  }
+
+  var mode = "change";
+  function renderFix() {
+    var form = mode === "change"
+      ? '<div class="split"><div class="field"><label>车次<i>*</i></label><input class="inp" id="trainNo" value="' + ticket.train + '"></div>' +
+        '<div class="field"><label>乘车日期<i>*</i></label><input class="inp" id="rideDate" value="' + ticket.date + '"></div></div>' +
+        '<div class="split"><div class="field"><label>出发站<i>*</i></label><input class="inp" id="fromSt" value="' + ticket.from + '"></div>' +
+        '<div class="field"><label>到达站<i>*</i></label><input class="inp" id="toSt" value="' + ticket.to + '"></div></div>' +
+        '<div class="split"><div class="field"><label>发车时间<i>*</i></label><input class="inp" id="depT" value="' + ticket.depart + '"></div>' +
+        '<div class="field"><label>席别<i>*</i></label><select class="sel" id="seat"><option>二等座</option><option>一等座</option><option>商务座</option></select></div></div>' +
+        '<div class="split"><div class="field"><label>票价<i>*</i></label><input class="inp" id="price" value="' + ticket.price + '"></div>' +
+        '<div class="field"><label>新取票号<i>*</i></label><input class="inp" id="pickNo" placeholder="改签后的取票号"></div></div>'
+      : '<div class="field"><label>退票日期<i>*</i></label><input class="inp" id="refundDate" placeholder="例如 2026-12-11"></div>' +
+        '<label class="check"><input type="checkbox" id="refundOk">该车票已在 12306 或车站办理退票</label>';
+
+    document.getElementById("fixScreen").innerHTML =
+      '<div class="reason"><b>开票失败：</b>行程信息不一致。请对照原单，补上线下改签或退票。</div>' +
+      ticketHtml() +
+      '<div class="seg"><button type="button" id="toChange"' + (mode === "change" ? ' class="on"' : "") + '>补录改签</button>' +
+      '<button type="button" id="toRefund"' + (mode === "refund" ? ' class="on"' : "") + '>补录退票</button></div>' +
+      form +
+      '<div class="err" id="fixErr"></div>' +
+      '<button class="submit" id="fixSubmit" type="button">提交并重新开票</button>' +
+      '<div class="foot">补录完成后重新开票，无需再次人脸核验</div>';
+
+    document.getElementById("toChange").onclick = function () { mode = "change"; renderFix(); };
+    document.getElementById("toRefund").onclick = function () { mode = "refund"; renderFix(); };
+    document.getElementById("fixSubmit").onclick = function () {
+      var err = document.getElementById("fixErr");
+      if (mode === "change") {
+        var pick = document.getElementById("pickNo").value.trim();
+        var fields = ["trainNo", "rideDate", "fromSt", "toSt", "depT", "price"];
+        var missing = fields.some(function (id) { return !document.getElementById(id).value.trim(); });
+        if (missing || !pick) { err.textContent = "请补全改签后的行程，并填写新取票号"; return; }
+      } else {
+        if (!document.getElementById("refundDate").value.trim() || !document.getElementById("refundOk").checked) {
+          err.textContent = "请填写退票日期，并确认该票已经退票";
+          return;
+        }
+      }
+      var title = mode === "change" ? "改签已补录" : "退票已补录";
+      document.getElementById("fixScreen").innerHTML =
+        '<div class="done"><div class="mark">✓</div><h4>' + title + '</h4>' +
+        '<p>这一张票将重新申请开票，无需再次人脸核验。结果通过接口回传贵司。</p>' +
+        '<button class="again" id="fixAgain" type="button">返回查看</button></div>';
+      document.getElementById("fixAgain").onclick = function () { renderFix(); };
+    };
+  }
+
+  renderPwd();
+  renderFix();
+})();
+</script>
+</body>
+</html>
