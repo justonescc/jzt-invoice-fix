@@ -115,7 +115,8 @@
   .seg button.on { background: #EAF2FF; border-color: #9EC0FF; color: var(--blue-d); font-weight: 650; }
   .check { display: flex; gap: 8px; align-items: flex-start; margin-top: 12px; font-size: 13px; color: var(--ink-2); }
   .check input { margin-top: 3px; }
-  .manual { margin-top: 16px; padding-top: 4px; border-top: 1px dashed var(--line); }
+  details.manual { margin-top: 16px; padding-top: 8px; border-top: 1px dashed var(--line); }
+  details.manual summary { cursor: pointer; font-weight: 650; }
   .bill { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
   .bill th, .bill td { border: 1px solid var(--line); padding: 6px 8px; background: #fff; }
   .bill th { background: #FAFBFC; font-weight: 600; color: var(--ink-2); }
@@ -275,25 +276,24 @@
   }
 
   function exampleShot() {
-    return '<div class="shot"><div class="cap">示例图 · 请按这一页截取，状态为已改签或已退票均可</div>' +
-      '<div class="eg"><div class="top">订单详情</div><div class="st">已改签</div><div class="bd">' +
+    return '<div class="shot"><div class="cap">示例图 · 请按待开票列表截取，同一取票号的多行都要在图里</div>' +
+      '<div class="eg"><div class="top">待开票</div><div class="st">改签票</div><div class="bd">' +
       '<div class="tr"><span class="big">汉口</span><span class="sub">G1746<br>12月9日</span><span class="big">南京南</span></div>' +
       '<div class="tr"><span>09:12 开</span><span>12:36 到</span></div>' +
       '<div>刘明 · 二等座 05车02A · ¥263.50</div>' +
       '<div>订单号 E7H8891203</div></div></div></div>';
   }
 
-  function renderPwd(root) {
+  function renderPwd(root, order) {
+    var ticket = order ? ticketHtml(order) : "";
+    var account = order && order.account ? order.account : "";
     root.innerHTML =
-      '<div class="reason"><b>开票失败：</b>12306 账号或密码不正确，请填写乘车人本人的账号和密码。</div>' +
-      '<div class="field"><label>12306 账号<i>*</i></label><input class="inp" data-acc placeholder="请输入 12306 账号"></div>' +
+      '<div class="reason"><b>开票失败：</b>' + (order ? order.reason : "12306 账号或密码不正确，请填写乘车人本人的账号和密码。") + '</div>' +
+      ticket +
+      '<div class="field"><label>12306 账号<i>*</i></label><input class="inp" data-acc placeholder="请输入 12306 账号" value="' + account + '"></div>' +
       '<div class="field"><label>12306 密码<i>*</i></label><div class="pw"><input class="inp" data-pwd type="password" placeholder="请输入密码"><button type="button" data-eye>显示</button></div></div>' +
-      '<div class="hint">不需要订单号。演示账号 <button type="button" data-fill>wq_12306</button></div>' +
-      '<div class="err" data-err></div><button class="submit" type="button" data-go>提交并重新开票</button>' +
-      '<div class="foot">按填写的账号更新开票信息并重新申请</div>';
-    root.querySelector("[data-fill]").onclick = function () {
-      root.querySelector("[data-acc]").value = "wq_12306";
-    };
+      '<div class="err" data-err></div><button class="submit" type="button" data-go>提交</button>' +
+      '<div class="foot">' + (order ? "更新该乘车人的 12306 账号密码，仅用于订单 " + order.no : "更新 12306 账号表中的账号密码") + '</div>';
     root.querySelector("[data-eye]").onclick = function () {
       var input = root.querySelector("[data-pwd]");
       var show = input.type === "password";
@@ -304,11 +304,30 @@
       var acc = root.querySelector("[data-acc]").value.trim();
       var pwd = root.querySelector("[data-pwd]").value.trim();
       if (!acc || !pwd) { root.querySelector("[data-err]").textContent = "请填写 12306 账号和密码"; return; }
-      root.innerHTML = '<div class="done"><div class="mark">✓</div><h4>已提交</h4><p>将使用账号 ' + acc +
-        ' 重新申请开票，结果通过接口回传贵司。若 12306 要求人脸核验，需由乘车人本人完成。</p>' +
+      root.innerHTML = '<div class="done"><div class="mark">✓</div><h4>已提交</h4><p>账号 ' + acc +
+        ' 已写入 12306 账号表。后续重新开票会使用最新的账号密码。</p>' +
         '<button class="again" type="button" data-back>返回</button></div>';
-      root.querySelector("[data-back]").onclick = function () { renderPwd(root); };
+      root.querySelector("[data-back]").onclick = function () { renderPwd(root, order); };
     };
+  }
+
+  function openAccount(root, no) {
+    no = (no || "").replace(/[^A-Za-z0-9]/g, "");
+    if (!no) {
+      root.innerHTML = '<div class="reason">链接中没有订单号。请使用开票失败结果里返回的完整链接。</div>';
+      return;
+    }
+    var order = orders[no];
+    if (!order) {
+      root.innerHTML = '<div class="reason">未查询到订单 ' + no + '。请使用开票失败结果里返回的链接。</div>';
+      return;
+    }
+    if (order.kind !== "account") {
+      root.innerHTML = '<div class="reason">订单 ' + no + ' 请打开线下退改链接。</div>' +
+        '<p class="foot"><a href="#offline/' + no + '">打开线下退改链接</a></p>';
+      return;
+    }
+    renderPwd(root, order);
   }
 
   function openOffline(root, no) {
@@ -323,8 +342,8 @@
       return;
     }
     if (order.kind !== "offline") {
-      root.innerHTML = '<div class="reason">订单 ' + no + ' 请打开账号密码链接，该链接不带订单号。</div>' +
-        '<p class="foot"><a href="#account">打开账号密码链接</a></p>';
+      root.innerHTML = '<div class="reason">订单 ' + no + ' 请打开账号密码链接。</div>' +
+        '<p class="foot"><a href="#account/' + no + '">打开账号密码链接</a></p>';
       return;
     }
     showUpload(root, order);
@@ -344,21 +363,24 @@
         '<div class="split"><div class="field"><label>发车时间<i>*</i></label><input class="inp" data-dep value="' + order.depart + '"></div>' +
         '<div class="field"><label>席别<i>*</i></label><select class="sel" data-seat>' + seats + '</select></div></div>' +
         '<div class="split"><div class="field"><label>票价<i>*</i></label><input class="inp" data-price value="' + order.price + '"></div>' +
-        '<div class="field"><label>新取票号<i>*</i></label><input class="inp" data-pick placeholder="改签后的取票号"></div></div>'
+        '<div class="field"><label>新取票号<i>*</i></label><input class="inp" data-pick placeholder="改签后的取票号"></div></div>' +
+        '<div class="split"><div class="field"><label>改签手续费</label><input class="inp" data-change-fee placeholder="不填按 0"></div>' +
+        '<div class="field"><label>差额退票费</label><input class="inp" data-diff-fee placeholder="不填按 0"></div></div>'
       : '<div class="field"><label>退票日期<i>*</i></label><input class="inp" data-refund-date placeholder="例如 2026-12-11"></div>' +
+        '<div class="field"><label>退票手续费</label><input class="inp" data-refund-fee placeholder="不填按 0"></div>' +
         '<label class="check"><input type="checkbox" data-refund-ok>该车票已在 12306 或车站办理退票</label>';
-    return '<div class="manual"><div class="sec-t">也可以手动填写</div>' +
+    return '<details class="manual"' + (order._manualOpen ? " open" : "") + '><summary>也可以手动填写</summary>' +
       '<div class="seg"><button type="button" data-to-change' + (mode === "change" ? ' class="on"' : "") + '>补录改签</button>' +
       '<button type="button" data-to-refund' + (mode === "refund" ? ' class="on"' : "") + '>补录退票</button></div>' +
       form + '<div class="err" data-manual-err></div>' +
-      '<button class="submit" type="button" data-manual>提交手动补录并重新开票</button></div>';
+      '<button class="submit" type="button" data-manual>提交手动补录</button></details>';
   }
 
   function showUpload(root, order) {
       root.innerHTML =
         '<div class="reason"><b>开票失败：</b>' + order.reason + '</div>' + ticketHtml(order) +
-        '<div class="sec-t">请上传 12306 订单详情截图</div>' +
-        '<ol class="path"><li>打开铁路12306，点击底部「订单」</li><li>找到这一程，进入订单详情</li><li>截取完整页面，需包含状态、车次、乘车人、票价、订单号</li></ol>' +
+        '<div class="sec-t">请上传 12306 待开票列表截图</div>' +
+        '<ol class="path"><li>打开铁路12306，进入「电子发票」</li><li>打开「待开票」，找到与这一程取票号相同的记录</li><li>截图需包含取票号、发票类型、车次、发到站、日期、乘车人、金额</li></ol>' +
         exampleShot() +
         '<div class="up" id="drop">点击上传截图，或把图片拖到这里<div class="hint" id="fileName"></div></div>' +
         '<input id="file" type="file" accept="image/*" hidden>' +
@@ -397,6 +419,8 @@
         root.querySelector("#fileName").textContent = "正在识别示例图…";
         setTimeout(recognize, 400);
       };
+      var manual = root.querySelector("details.manual");
+      if (manual) manual.ontoggle = function () { order._manualOpen = manual.open; };
       root.querySelector("[data-to-change]").onclick = function () {
         order._mode = "change";
         showUpload(root, order);
@@ -425,7 +449,7 @@
       };
   }
 
-  renderPwd(document.getElementById("pwdScreen"));
+  renderPwd(document.getElementById("pwdScreen"), orders.T202612100086);
   showUpload(document.getElementById("fixScreen"), orders.T202612080215);
 
   function applyHash() {
@@ -438,7 +462,7 @@
     if (!kind) { box.innerHTML = ""; return; }
     box.innerHTML = '<div class="phone"><div class="bar">开票处理</div><div class="screen" id="soloScreen"></div></div><p class="foot"><a href="#">返回方案说明</a></p>';
     var screen = document.getElementById("soloScreen");
-    if (kind === "account") renderPwd(screen);
+    if (kind === "account") openAccount(screen, hash.slice("account/".length));
     else openOffline(screen, hash.slice("offline/".length));
   }
   window.addEventListener("hashchange", applyHash);
